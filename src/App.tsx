@@ -9,14 +9,17 @@ import { LandingHero } from './components/LandingHero';
 import { ProjectCardsSection, ProjectCardData } from './components/ProjectCardsSection';
 import { LandingFooter } from './components/LandingFooter';
 import { ControlSimDashboard, DashboardTab } from './components/Dashboard/ControlSimDashboard';
+import { RouthSubTab } from './components/Dashboard/RouthLabView';
 
 export default function App() {
   const [view, setView] = useState<'landing' | 'dashboard'>('landing');
   const [dashboardTab, setDashboardTab] = useState<DashboardTab>('overview');
+  const [dashboardSubTab, setDashboardSubTab] = useState<RouthSubTab>('tabulation');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const openDashboard = (tab: DashboardTab = 'overview') => {
+  const openDashboard = (tab: DashboardTab = 'overview', subTab: RouthSubTab = 'tabulation') => {
     setDashboardTab(tab);
+    setDashboardSubTab(subTab);
     setView('dashboard');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -27,7 +30,7 @@ export default function App() {
       return;
     }
     if (projectId === 'routh-stability') {
-      setToastMessage('Routh Array Stability Test: Algebraic stability criterion concept card.');
+      openDashboard('routh-stability', 'root-locus');
       return;
     }
     if (projectId === 'bode-plot') {
@@ -53,6 +56,7 @@ export default function App() {
     return (
       <ControlSimDashboard
         initialTab={dashboardTab}
+        initialSubTab={dashboardSubTab}
         onBackToLanding={() => {
           setView('landing');
           window.scrollTo({ top: 0, behavior: 'auto' });

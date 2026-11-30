@@ -1240,7 +1240,7 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
               </div>
 
               {/* Synchronized Signal Waveform + Real-World Physical Simulation */}
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <StandardSignalsCanvas
                   params={stdSignalParams}
                   cursorTime={ltiCursorTime % stdSignalParams.durationSec}
@@ -1598,7 +1598,7 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
               />
 
               {/* 2. Time-Domain Response Plot + Physical Simulation Side-by-Side */}
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <LtiTimeDomainCanvas
                   params={ltiParams}
                   cursorTime={ltiCursorTime}
@@ -2372,15 +2372,15 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
 
             {expandedCard === 'object-sim' && (
               <>
-                <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
-                  <div className="lg:col-span-6 h-full min-h-[340px]">
+                <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-4">
+                  <div className="md:col-span-6 h-full min-h-[340px]">
                     <StandardSignalsCanvas
                       params={stdSignalParams}
                       cursorTime={ltiCursorTime % stdSignalParams.durationSec}
                       fullHeight
                     />
                   </div>
-                  <div className="lg:col-span-6 h-full min-h-[340px]">
+                  <div className="md:col-span-6 h-full min-h-[340px]">
                     <StandardSignalRealLifeCanvas
                       params={stdSignalParams}
                       cursorTime={ltiCursorTime % stdSignalParams.durationSec}
@@ -2541,8 +2541,8 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
 
             {expandedCard === 'lti-sim' && (
               <div className="flex flex-col gap-4 pb-4">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 shrink-0">
-                  <div className="lg:col-span-6 h-[430px] sm:h-[460px]">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 shrink-0">
+                  <div className="md:col-span-6 h-[430px] sm:h-[460px]">
                     <LtiTimeDomainCanvas
                       params={ltiParams}
                       cursorTime={ltiCursorTime}
@@ -2555,7 +2555,7 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
                       fullHeight
                     />
                   </div>
-                  <div className="lg:col-span-6 h-[430px] sm:h-[460px]">
+                  <div className="md:col-span-6 h-[430px] sm:h-[460px]">
                     <LtiRealLifeCanvas
                       params={ltiParams}
                       cursorTime={ltiCursorTime}

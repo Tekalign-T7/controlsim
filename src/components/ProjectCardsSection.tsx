@@ -33,7 +33,7 @@ export const PROJECTS: ProjectCardData[] = [
     title: 'Routh Array Stability Test',
     description:
       'Algebraic determination of system stability and root distribution without solving polynomial equations directly.',
-    buttonLabel: 'Explore Concept',
+    buttonLabel: 'Launch simulation',
     gradientTheme: 'from-[#1e3a5f] via-[#122035] to-[#0a0a0f]',
     visualType: 'lti',
   },
@@ -184,13 +184,13 @@ export const ProjectCardsSection: React.FC<ProjectCardsSectionProps> = ({
                     {/* Top Right Frosted Glass Share / Action Button */}
                     <button
                       onClick={() => {
-                        if (project.id !== 'time-domain') return;
+                        if (project.id === 'bode-plot') return;
                         onShareProject ? onShareProject(project) : onLaunchProject(project.id);
                       }}
                       aria-label="Share or export project"
-                      disabled={project.id !== 'time-domain'}
+                      disabled={project.id === 'bode-plot'}
                       className={`w-11 h-11 rounded-[18px] backdrop-blur-md border border-white/25 flex items-center justify-center text-white transition-all shadow-md ${
-                        project.id === 'time-domain'
+                        project.id !== 'bode-plot'
                           ? 'bg-black/35 hover:bg-black/50 active:scale-95 cursor-pointer'
                           : 'bg-black/20 opacity-40 cursor-default select-none'
                       }`}
@@ -214,13 +214,13 @@ export const ProjectCardsSection: React.FC<ProjectCardsSectionProps> = ({
                     {/* Full-Width Pill Action Button */}
                     <button
                       onClick={() => {
-                        if (project.id === 'time-domain') {
+                        if (project.id !== 'bode-plot') {
                           onLaunchProject(project.id);
                         }
                       }}
-                      disabled={project.id !== 'time-domain'}
+                      disabled={project.id === 'bode-plot'}
                       className={`w-full py-4 px-6 rounded-full font-semibold text-sm transition-all text-center shadow-lg font-sans ${
-                        project.id === 'time-domain'
+                        project.id !== 'bode-plot'
                           ? 'bg-white text-[#1D1D1F] hover:bg-slate-100 active:scale-[0.98] cursor-pointer'
                           : 'bg-white/30 text-white/70 cursor-default select-none'
                       }`}
