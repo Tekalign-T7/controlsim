@@ -1,0 +1,6 @@
+{
+  "name": "ControlSim",
+  "description": "Interactive control system simulation playground and dynamic systems workbench. Simulate PID loops, cart-pole inverted pendulums, frequency-domain Bode plots, and physical plants in real-time.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
