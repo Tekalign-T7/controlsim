@@ -20,6 +20,8 @@ import {
   Sun,
   Moon,
   Table2,
+  AlertTriangle,
+  CheckCircle2,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { Latex } from '../Common/Latex';
@@ -41,7 +43,7 @@ import {
 import { StandardSignalRealLifeCanvas } from '../Playground/StandardSignalRealLifeCanvas';
 import { LtiRealLifeCanvas } from '../Playground/LtiRealLifeCanvas';
 import { LtiSPlaneCanvas } from '../Playground/LtiSPlaneCanvas';
-import { RouthLabView, RouthSubTab } from './RouthLabView';
+import { RouthLabView, RouthStatusSummary, RouthSubTab } from './RouthLabView';
 
 export type DashboardTab = 'overview' | 'standard-signals' | 'time-domain' | 'routh-stability';
 
@@ -238,6 +240,8 @@ export const ControlSimDashboard: React.FC<ControlSimDashboardProps> = ({
   const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
   const [ltiSubmenuOpen, setLtiSubmenuOpen] = useState(true);
   const [routhResetCount, setRouthResetCount] = useState(0);
+  const [routhStatus, setRouthStatus] = useState<RouthStatusSummary | null>(null);
+  const [routhScrolled, setRouthScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -257,6 +261,19 @@ export const ControlSimDashboard: React.FC<ControlSimDashboardProps> = ({
   useEffect(() => {
     setExpandedCard(null);
     setParamsSidebarCollapsed(true);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== 'routh-stability') {
+      setRouthScrolled(false);
+      return;
+    }
+    const handleScroll = () => {
+      setRouthScrolled(window.scrollY > 90);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, [activeTab]);
 
   useEffect(() => {
@@ -987,6 +1004,30 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
               </>
             )}
 
+            {activeTab === 'routh-stability' && routhScrolled && routhStatus?.valid && (
+              <div className="flex items-center gap-1.5 shrink-0 font-mono tabular-nums">
+                <span className="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-[#F5F5F7] dark:bg-[#18181D] text-[#6E6E73] dark:text-[#9CA3AF] border border-[#E5E5EA] dark:border-[#26262C] text-[11px]">
+                  Sign changes: {routhStatus.signChanges}
+                </span>
+                <span
+                  className={`font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs whitespace-nowrap ${
+                    routhStatus.stabilityStatus === 'Stable'
+                      ? 'bg-[#007AFF]/10 text-[#007AFF]'
+                      : routhStatus.stabilityStatus === 'Marginally Stable'
+                      ? 'bg-[#F5F5F7] dark:bg-[#18181D] text-[#6E6E73] dark:text-[#9CA3AF] border border-[#D2D2D7] dark:border-[#3F3F46]'
+                      : 'bg-[#EB302A] text-white'
+                  }`}
+                >
+                  {routhStatus.stabilityStatus === 'Stable' ? (
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  ) : (
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                  )}
+                  <span>{routhStatus.stabilityStatus}</span>
+                </span>
+              </div>
+            )}
+
             <button
               onClick={handleReset}
               className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] bg-white dark:bg-[#18181D] hover:bg-[#F5F5F7] dark:hover:bg-[#222229] border border-[#E5E5EA] dark:border-[#26262C] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
@@ -1034,6 +1075,7 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
             resetSignal={routhResetCount}
             paramsSidebarCollapsed={paramsSidebarCollapsed}
             onToggleParamsSidebar={() => setParamsSidebarCollapsed(!paramsSidebarCollapsed)}
+            onStatusChange={setRouthStatus}
           />
         )}
 

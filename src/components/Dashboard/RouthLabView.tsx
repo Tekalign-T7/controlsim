@@ -111,11 +111,18 @@ const ROUTH_PRESETS: RouthPreset[] = [
   },
 ];
 
+export interface RouthStatusSummary {
+  valid: boolean;
+  stabilityStatus: 'Stable' | 'Marginally Stable' | 'Unstable';
+  signChanges: number;
+}
+
 interface RouthLabViewProps {
   initialSubTab?: RouthSubTab;
   resetSignal?: number;
   paramsSidebarCollapsed?: boolean;
   onToggleParamsSidebar?: () => void;
+  onStatusChange?: (status: RouthStatusSummary) => void;
 }
 
 function formatRouthCell(val: number, row: RouthRow, colIdx: number): string {
@@ -137,6 +144,7 @@ export const RouthLabView: React.FC<RouthLabViewProps> = ({
   resetSignal = 0,
   paramsSidebarCollapsed,
   onToggleParamsSidebar,
+  onStatusChange,
 }) => {
   const [localCollapsed, setLocalCollapsed] = useState(true);
   const isParamsCollapsed =
@@ -189,6 +197,17 @@ export const RouthLabView: React.FC<RouthLabViewProps> = ({
       ),
     [inputMode, numInput, denInput, polyInput, gainK, optionalZerosInput]
   );
+
+  const onStatusChangeRef = React.useRef(onStatusChange);
+  onStatusChangeRef.current = onStatusChange;
+
+  React.useEffect(() => {
+    onStatusChangeRef.current?.({
+      valid: analysis.valid,
+      stabilityStatus: analysis.stabilityStatus,
+      signChanges: analysis.signChanges,
+    });
+  }, [analysis.valid, analysis.stabilityStatus, analysis.signChanges]);
 
   const rootLocusData = useMemo(
     () => computeRootLocusDiagram(inputMode, numInput, denInput, polyInput, gainK, 25, 120),
@@ -311,7 +330,7 @@ export const RouthLabView: React.FC<RouthLabViewProps> = ({
                       ? 'bg-[#007AFF]/10 text-[#007AFF]'
                       : analysis.stabilityStatus === 'Marginally Stable'
                       ? 'bg-white dark:bg-[#121216] text-[#6E6E73] dark:text-[#9CA3AF] border border-[#D2D2D7] dark:border-[#3F3F46]'
-                      : 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#111318]'
+                      : 'bg-[#EB302A] text-white'
                   }`}
                 >
                   {analysis.stabilityStatus === 'Stable' ? (
@@ -323,7 +342,7 @@ export const RouthLabView: React.FC<RouthLabViewProps> = ({
                 </span>
               </>
             ) : (
-              <span className="text-[#1D1D1F] dark:text-[#F5F5F7] font-semibold">
+              <span className="text-[#EB302A] font-semibold">
                 {analysis.error}
               </span>
             )}
@@ -675,7 +694,17 @@ export const RouthLabView: React.FC<RouthLabViewProps> = ({
                 Complex s-Plane, Physical Simulation &amp; Root Locus
               </span>
               <span className="text-[#86868B]">·</span>
-              <span className="text-[#007AFF] shrink-0">{analysis.stabilityStatus}</span>
+              <span
+                className={`shrink-0 px-2 py-0.5 rounded-md font-semibold ${
+                  analysis.stabilityStatus === 'Unstable'
+                    ? 'bg-[#EB302A] text-white'
+                    : analysis.stabilityStatus === 'Stable'
+                    ? 'text-[#007AFF]'
+                    : 'text-[#6E6E73] dark:text-[#9CA3AF]'
+                }`}
+              >
+                {analysis.stabilityStatus}
+              </span>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
@@ -754,7 +783,17 @@ export const RouthLabView: React.FC<RouthLabViewProps> = ({
                 Physical Plant Simulation &amp; Complex s-Plane
               </span>
               <span className="text-[#86868B]">·</span>
-              <span className="text-[#007AFF] shrink-0">{analysis.stabilityStatus}</span>
+              <span
+                className={`shrink-0 px-2 py-0.5 rounded-md font-semibold ${
+                  analysis.stabilityStatus === 'Unstable'
+                    ? 'bg-[#EB302A] text-white'
+                    : analysis.stabilityStatus === 'Stable'
+                    ? 'text-[#007AFF]'
+                    : 'text-[#6E6E73] dark:text-[#9CA3AF]'
+                }`}
+              >
+                {analysis.stabilityStatus}
+              </span>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
