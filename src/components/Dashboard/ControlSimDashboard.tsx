@@ -19,6 +19,7 @@ import {
   Minimize2,
   Sun,
   Moon,
+  Table2,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { Latex } from '../Common/Latex';
@@ -40,11 +41,13 @@ import {
 import { StandardSignalRealLifeCanvas } from '../Playground/StandardSignalRealLifeCanvas';
 import { LtiRealLifeCanvas } from '../Playground/LtiRealLifeCanvas';
 import { LtiSPlaneCanvas } from '../Playground/LtiSPlaneCanvas';
+import { RouthLabView, RouthSubTab } from './RouthLabView';
 
-export type DashboardTab = 'overview' | 'standard-signals' | 'time-domain';
+export type DashboardTab = 'overview' | 'standard-signals' | 'time-domain' | 'routh-stability';
 
 interface ControlSimDashboardProps {
   initialTab?: DashboardTab;
+  initialSubTab?: RouthSubTab;
   onBackToLanding: () => void;
 }
 
@@ -229,10 +232,12 @@ const INPUT_SIGNALS: { id: LtiInputSignal; label: string; latex: string }[] = [
 
 export const ControlSimDashboard: React.FC<ControlSimDashboardProps> = ({
   initialTab = 'overview',
+  initialSubTab = 'tabulation',
   onBackToLanding,
 }) => {
   const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
   const [ltiSubmenuOpen, setLtiSubmenuOpen] = useState(true);
+  const [routhResetCount, setRouthResetCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -354,6 +359,7 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
     setSimSpeed(1);
     setLtiParams(DEFAULT_LTI_PARAMS);
     setStdSignalParams(DEFAULT_STD_SIGNAL_PARAMS);
+    setRouthResetCount((c) => c + 1);
   };
 
   const handleLoadPreset = (preset: LtiParameters, switchToFullView = true) => {
@@ -862,6 +868,34 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
                 </div>
               )}
             </div>
+
+            {/* Routh Array Stability Nav (at bottom of current sidebar nav) */}
+            <button
+              onClick={() => {
+                setActiveTab('routh-stability');
+                setSidebarOpen(false);
+                setSidebarCollapsed(true);
+              }}
+              title={sidebarCollapsed ? 'Routh Array Stability' : undefined}
+              className={`w-full flex items-center ${
+                sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between px-3 py-2.5'
+              } rounded-xl text-[13px] transition-all cursor-pointer ${
+                activeTab === 'routh-stability'
+                  ? 'bg-[#E5E5EA]/90 dark:bg-[#1F2028] text-[#1D1D1F] dark:text-white font-semibold'
+                  : 'text-[#6E6E73] dark:text-[#9CA3AF] hover:text-[#1D1D1F] dark:hover:text-white hover:bg-white/60 dark:hover:bg-[#18181D] font-medium'
+              }`}
+            >
+              <span className="flex items-center gap-2.5 truncate">
+                <Table2
+                  className={`w-4 h-4 shrink-0 ${
+                    activeTab === 'routh-stability'
+                      ? 'text-[#007AFF]'
+                      : 'text-[#86868B] dark:text-[#9CA3AF]'
+                  }`}
+                />
+                {!sidebarCollapsed && <span className="truncate">Routh Array Stability</span>}
+              </span>
+            </button>
           </div>
         </div>
 
@@ -898,6 +932,10 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
               <ChevronRight className="w-3.5 h-3.5 text-[#AAAAAA] dark:text-[#52525B] shrink-0" />
               {activeTab === 'overview' ? (
                 <span className="text-[#6E6E73] dark:text-[#9CA3AF] truncate">Overview</span>
+              ) : activeTab === 'routh-stability' ? (
+                <span className="font-medium text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
+                  Routh Array Stability
+                </span>
               ) : (
                 <>
                   <span className="text-[#6E6E73] dark:text-[#9CA3AF] truncate">Time-Domain LTI</span>
@@ -912,38 +950,42 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
 
           {/* Right Controls: Speed Multiplier + Pause/Run + Reset + Theme Toggle + Params Toggle */}
           <div className="flex items-center gap-2 shrink-0">
-            <div className="hidden sm:flex items-center bg-white dark:bg-[#18181D] border border-[#E5E5EA] dark:border-[#26262C] rounded-xl p-0.5 font-mono text-[11px]">
-              {SPEED_OPTIONS.map((spd) => (
-                <button
-                  key={spd}
-                  onClick={() => setSimSpeed(spd)}
-                  className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer tabular-nums ${
-                    simSpeed === spd
-                      ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#111318] font-semibold'
-                      : 'text-[#6E6E73] dark:text-[#9CA3AF] hover:text-[#1D1D1F] dark:hover:text-white'
-                  }`}
-                >
-                  {spd}x
-                </button>
-              ))}
-            </div>
+            {(activeTab === 'standard-signals' || activeTab === 'time-domain' || activeTab === 'overview') && (
+              <>
+                <div className="hidden sm:flex items-center bg-white dark:bg-[#18181D] border border-[#E5E5EA] dark:border-[#26262C] rounded-xl p-0.5 font-mono text-[11px]">
+                  {SPEED_OPTIONS.map((spd) => (
+                    <button
+                      key={spd}
+                      onClick={() => setSimSpeed(spd)}
+                      className={`px-2.5 py-1 rounded-lg transition-colors cursor-pointer tabular-nums ${
+                        simSpeed === spd
+                          ? 'bg-[#1D1D1F] dark:bg-white text-white dark:text-[#111318] font-semibold'
+                          : 'text-[#6E6E73] dark:text-[#9CA3AF] hover:text-[#1D1D1F] dark:hover:text-white'
+                      }`}
+                    >
+                      {spd}x
+                    </button>
+                  ))}
+                </div>
 
-            <button
-              onClick={() => setIsRunning(!isRunning)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] bg-white dark:bg-[#18181D] hover:bg-[#F5F5F7] dark:hover:bg-[#222229] border border-[#E5E5EA] dark:border-[#26262C] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
-            >
-              {isRunning ? (
-                <>
-                  <Pause className="w-3.5 h-3.5" />
-                  <span>Pause</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Run</span>
-                </>
-              )}
-            </button>
+                <button
+                  onClick={() => setIsRunning(!isRunning)}
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-[#1D1D1F] dark:text-[#F5F5F7] bg-white dark:bg-[#18181D] hover:bg-[#F5F5F7] dark:hover:bg-[#222229] border border-[#E5E5EA] dark:border-[#26262C] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {isRunning ? (
+                    <>
+                      <Pause className="w-3.5 h-3.5" />
+                      <span>Pause</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Run</span>
+                    </>
+                  )}
+                </button>
+              </>
+            )}
 
             <button
               onClick={handleReset}
@@ -963,7 +1005,9 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
               {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            {(activeTab === 'standard-signals' || activeTab === 'time-domain') && (
+            {(activeTab === 'standard-signals' ||
+              activeTab === 'time-domain' ||
+              activeTab === 'routh-stability') && (
               <button
                 onClick={() => setParamsSidebarCollapsed(!paramsSidebarCollapsed)}
                 title={paramsSidebarCollapsed ? 'Show parameters' : 'Hide parameters'}
@@ -980,6 +1024,18 @@ const DEFAULT_STD_SIGNAL_PARAMS: StandardSignalParams = {
             )}
           </div>
         </header>
+
+        {/* =========================================
+            VIEW: ROUTH ARRAY STABILITY TEST
+           ========================================= */}
+        {activeTab === 'routh-stability' && (
+          <RouthLabView
+            initialSubTab={initialSubTab}
+            resetSignal={routhResetCount}
+            paramsSidebarCollapsed={paramsSidebarCollapsed}
+            onToggleParamsSidebar={() => setParamsSidebarCollapsed(!paramsSidebarCollapsed)}
+          />
+        )}
 
         {/* =========================================
             VIEW 1: DASHBOARD OVERVIEW (Introductory Studio View)

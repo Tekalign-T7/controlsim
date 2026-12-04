@@ -30,7 +30,7 @@ export default function App() {
       return;
     }
     if (projectId === 'routh-stability') {
-      openDashboard('routh-stability', 'root-locus');
+      openDashboard('routh-stability', 'tabulation');
       return;
     }
     if (projectId === 'bode-plot') {
